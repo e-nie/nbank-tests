@@ -61,13 +61,27 @@ public class TransferTest extends BaseUiTest {
         // Get account balances before transfer
         CreateAccountResponse[] accountsBeforeTransfer = UserSteps.getAccounts(user);
 
+        assertEquals(2, accountsBeforeTransfer.length);
+
+        CreateAccountResponse senderBeforeTransfer = Arrays.stream(accountsBeforeTransfer)
+                .filter(account -> account.getAccountNumber().equals(senderAccount.getAccountNumber()))
+                .findFirst()
+                .orElseThrow();
+
+        CreateAccountResponse recipientBeforeTransfer = Arrays.stream(accountsBeforeTransfer)
+                .filter(account -> account.getAccountNumber().equals(recipientAccount.getAccountNumber()))
+                .findFirst()
+                .orElseThrow();
+
+        assertEquals(10000.0, senderBeforeTransfer.getBalance());
+        assertEquals(0.0, recipientBeforeTransfer.getBalance());
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
+        //making a transfer
+        new UserDashboardPage()
                 .open()
-                .openTransfer();
-
-        transferPage.selectSenderAccount(senderAccount.getAccountNumber())
+                .openTransfer()
+                .selectSenderAccount(senderAccount.getAccountNumber())
                 .fillTransferForm(profileName, recipientAccount.getAccountNumber(), amount)
                 .confirmTransfer()
                 .submitTransfer()
@@ -85,8 +99,8 @@ public class TransferTest extends BaseUiTest {
                 .findFirst()
                 .orElseThrow();
 
-        assertEquals(10000.0 - amount, senderAfterTransfer.getBalance());
-        assertEquals(amount, recipientAfterTransfer.getBalance());
+        assertEquals(senderBeforeTransfer.getBalance() - amount, senderAfterTransfer.getBalance());
+        assertEquals(recipientBeforeTransfer.getBalance() + amount, recipientAfterTransfer.getBalance());
     }
 
 
@@ -118,7 +132,7 @@ public class TransferTest extends BaseUiTest {
 
         UserSteps.updateProfile(user, changeProfileRequest, ResponseSpecs.requestReturnsOK());
 
-// Make deposit via API
+        // Make deposit via API
         double depositAmount = TestDataGenerator.generateDepositAmount();
 
         DepositRequest depositRequest = DepositRequest.builder()
@@ -128,10 +142,10 @@ public class TransferTest extends BaseUiTest {
 
         UserSteps.makeDeposit(user, depositRequest, ResponseSpecs.requestReturnsOK());
 
-// Generate transfer amount
+        // Generate transfer amount
         double transferAmount = TestDataGenerator.generateTransferAmount(depositAmount);
 
-// Get balances before transfer
+        // Get balances before transfer
         CreateAccountResponse[] accountsBeforeTransfer = UserSteps.getAccounts(user);
 
         //sender acc before transfer
@@ -146,38 +160,21 @@ public class TransferTest extends BaseUiTest {
 
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
-                .open()
-                .openTransfer()
-                .shouldShowTransferPage();
-
-
-        if (!emptyField.equals("senderAccount")) {
-            transferPage.selectSenderAccount(senderAccount.getAccountNumber());
-        }
-
-        if (!emptyField.equals("recipientName")) {
-            transferPage.enterRecipientName(profileName);
-        }
-
-        if (!emptyField.equals("recipientAccountNumber")) {
-            transferPage.enterRecipientAccountNumber(recipientAccount.getAccountNumber());
-        }
-
-        if (!emptyField.equals("amount")) {
-            transferPage.enterAmount(transferAmount);
-        }
         String expectedAlertMessage = emptyField.equals("recipientName")
                 ? AlertMessage.RECIPIENT_NAME_MISMATCH.getMessage()
                 : AlertMessage.REQUIRED_FIELDS_NOT_FILLED.getMessage();
 
-
-        transferPage.confirmTransfer()
+        new UserDashboardPage()
+                .open()
+                .openTransfer()
+                .shouldShowTransferPage()
+                .fillTransferFormExcept(emptyField, senderAccount.getAccountNumber(),
+                        profileName, recipientAccount.getAccountNumber(), transferAmount)
+                .confirmTransfer()
                 .submitTransfer()
                 .checkAlertMessageAndAccept(expectedAlertMessage);
 
-
-// Get account balances after transfer
+        // Get account balances after transfer
         CreateAccountResponse[] accountsAfterTransfer = UserSteps.getAccounts(user);
 
         CreateAccountResponse senderAfterTransfer = Arrays.stream(accountsAfterTransfer)
@@ -246,12 +243,11 @@ public class TransferTest extends BaseUiTest {
 
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
+        new UserDashboardPage()
                 .open()
                 .openTransfer()
-                .shouldShowTransferPage();
-
-        transferPage.selectSenderAccount(senderAccount.getAccountNumber())
+                .shouldShowTransferPage()
+                .selectSenderAccount(senderAccount.getAccountNumber())
                 .fillTransferForm(profileName, recipientAccount.getAccountNumber(), transferAmount)
                 .submitTransfer()
                 .checkAlertMessageAndAccept(AlertMessage.REQUIRED_FIELDS_NOT_FILLED.getMessage());
@@ -275,6 +271,7 @@ public class TransferTest extends BaseUiTest {
     }
 
     @Disabled("TC-15: Expected behavior for transfer to the same account is not specified in requirements")
+//переводит на тот же счет, но должен ли?
     @DisplayName("TC-15: Transfer to the same account")
     @Test
     public void userCannotTransferMoneyToSameAccountViaUiTest() {
@@ -320,12 +317,11 @@ public class TransferTest extends BaseUiTest {
 
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
+        new UserDashboardPage()
                 .open()
                 .openTransfer()
-                .shouldShowTransferPage();
-
-        transferPage.selectSenderAccount(userAccount.getAccountNumber())
+                .shouldShowTransferPage()
+                .selectSenderAccount(userAccount.getAccountNumber())
                 .shouldHaveSelectedSenderAccount(userAccount.getId())
                 .fillTransferForm(profileName, userAccount.getAccountNumber(), transferAmount)
                 .confirmTransfer()
@@ -340,7 +336,7 @@ public class TransferTest extends BaseUiTest {
     @DisplayName("TC-16: Transfer with incorrect recipient name")
     @Test
     public void userCannotTransferMoneyWithIncorrectRecipientNameViaUiTest() {
-//prepare test data
+        //prepare test data
         CreateUserRequest user = AdminSteps.createUser();
         CreateAccountResponse senderAccount = UserSteps.createAccount(user);
         CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
@@ -388,13 +384,12 @@ public class TransferTest extends BaseUiTest {
 
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
+        new UserDashboardPage()
                 .open()
                 .openTransfer()
-                .shouldShowTransferPage();
-
-        transferPage.selectSenderAccount(senderAccount.getAccountNumber())
-                .fillTransferForm(TestDataGenerator.generateProfileName(), recipientAccount.getAccountNumber(), transferAmount)
+                .shouldShowTransferPage()
+                .selectSenderAccount(senderAccount.getAccountNumber())
+                .fillTransferForm(TestDataGenerator.generateDifferentProfileName(profileName), recipientAccount.getAccountNumber(), transferAmount)
                 .confirmTransfer()
                 .submitTransfer()
                 .checkAlertMessageAndAccept(AlertMessage.INCORRECT_TRANSFER_NAME.getMessage());
@@ -420,7 +415,7 @@ public class TransferTest extends BaseUiTest {
     @ParameterizedTest
     @ValueSource(doubles = {10000.01})
     public void userCannotTransferMoneyAboveMaximumLimitViaUiTest(double transferAmount) {
-//prepare test data
+        //prepare test data
         CreateUserRequest user = AdminSteps.createUser();
         CreateAccountResponse senderAccount = UserSteps.createAccount(user);
         CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
@@ -468,12 +463,11 @@ public class TransferTest extends BaseUiTest {
 
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
+        new UserDashboardPage()
                 .open()
                 .openTransfer()
-                .shouldShowTransferPage();
-
-        transferPage.selectSenderAccount(senderAccount.getAccountNumber())
+                .shouldShowTransferPage()
+                .selectSenderAccount(senderAccount.getAccountNumber())
                 .fillTransferForm(profileName, recipientAccount.getAccountNumber(), transferAmount)
                 .confirmTransfer()
                 .submitTransfer()
@@ -499,7 +493,7 @@ public class TransferTest extends BaseUiTest {
     @DisplayName("TC-18: Transfer with insufficient funds")
     @Test
     public void userCannotTransferMoneyWithInsufficientFundsViaUiTest() {
-//prepare test data
+        //prepare test data
         CreateUserRequest user = AdminSteps.createUser();
         CreateAccountResponse senderAccount = UserSteps.createAccount(user);
         CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
@@ -544,12 +538,11 @@ public class TransferTest extends BaseUiTest {
 
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
+        new UserDashboardPage()
                 .open()
                 .openTransfer()
-                .shouldShowTransferPage();
-
-        transferPage.selectSenderAccount(senderAccount.getAccountNumber())
+                .shouldShowTransferPage()
+                .selectSenderAccount(senderAccount.getAccountNumber())
                 .fillTransferForm(profileName, recipientAccount.getAccountNumber(), transferAmount)
                 .confirmTransfer()
                 .submitTransfer()
@@ -615,12 +608,11 @@ public class TransferTest extends BaseUiTest {
 
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
+        new UserDashboardPage()
                 .open()
                 .openTransfer()
-                .shouldShowTransferPage();
-
-        transferPage.selectSenderAccount(senderAccount.getAccountNumber())
+                .shouldShowTransferPage()
+                .selectSenderAccount(senderAccount.getAccountNumber())
                 .fillTransferForm(profileName, nonExistingAccountNumber, transferAmount)
                 .confirmTransfer()
                 .submitTransfer()
@@ -628,6 +620,8 @@ public class TransferTest extends BaseUiTest {
 
         //all user's accounts after transfer
         CreateAccountResponse[] accountsAfterTransfer = UserSteps.getAccounts(user);
+        assertEquals(1, accountsAfterTransfer.length);
+
         CreateAccountResponse senderAfterTransfer = accountsAfterTransfer[0];
 
         assertEquals(senderBeforeTransfer.getBalance(), senderAfterTransfer.getBalance());
@@ -711,13 +705,11 @@ public class TransferTest extends BaseUiTest {
 
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
+        new UserDashboardPage()
                 .open()
                 .openTransfer()
-                .shouldShowTransferPage();
-
-
-        transferPage.openTransferAgain()
+                .shouldShowTransferPage()
+                .openTransferAgain()
                 .searchTransactionByName(profileName)
                 .searchTransactions()
                 .repeatTransaction(firstTransferAmount)
@@ -820,12 +812,11 @@ public class TransferTest extends BaseUiTest {
 
         authAsUser(user);
 
-        TransferPage transferPage = new UserDashboardPage()
+        new UserDashboardPage()
                 .open()
                 .openTransfer()
-                .shouldShowTransferPage();
-
-        transferPage.openTransferAgain()
+                .shouldShowTransferPage()
+                .openTransferAgain()
                 .searchTransactionByName(profileName)
                 .searchTransactions()
                 .repeatTransaction(firstTransferAmount)

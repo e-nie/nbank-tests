@@ -5,6 +5,7 @@ import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
 import lombok.Getter;
+import ui.components.HeaderComponent;
 
 import static com.codeborne.selenide.Condition.*;
 import static com.codeborne.selenide.Selenide.$;
@@ -23,6 +24,8 @@ public class UserDashboardPage extends BasePage<UserDashboardPage> {
     private final SelenideElement depositButton = $$("button").findBy(exactText("\uD83D\uDCB5 Deposit"));
 
     private final SelenideElement makeTransferButton = $$("button").findBy(exactText("🔄 Make a Transfer"));
+
+    private final HeaderComponent header = new HeaderComponent();
 
 
 
@@ -97,6 +100,8 @@ public class UserDashboardPage extends BasePage<UserDashboardPage> {
         makeTransferButton.click();
         return new TransferPage();
     }
+
+
 
 }
 

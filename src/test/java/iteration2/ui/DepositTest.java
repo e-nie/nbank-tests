@@ -167,7 +167,9 @@ public class DepositTest extends BaseUiTest {
 
         double amount = TestDataGenerator.generateDepositAmount();
 
-        UserDashboardPage dashboard = new UserDashboardPage().open().fillDepositForm(amount);
+        UserDashboardPage dashboard = new UserDashboardPage()
+                .open()
+                .fillDepositForm(amount);
 
         //сохраняем URL до депозита
         String urlBeforeDeposit = WebDriverRunner.url();

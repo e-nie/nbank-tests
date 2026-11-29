@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 
-
 public class ProfileTest extends BaseUiTest {
 
     private static final String DEFAULT_USER_NAME = "Noname";
@@ -35,20 +34,17 @@ public class ProfileTest extends BaseUiTest {
         assertNull(userProfileBeforeUpdate.getName());
 
         authAsUser(userRequest);
-        new UserDashboardPage().open();
 
         String newProfileName = TestDataGenerator.generateProfileName();
-        System.out.println("Generated profile name: " + newProfileName);
 
-        ProfilePage profilePage = new HeaderComponent()
+        new UserDashboardPage().open()
+                .getHeader()
                 .shouldSeeUserName(DEFAULT_USER_NAME)
-                .openProfile();
-
-        profilePage.enterName(newProfileName)
+                .openProfile()
+                .enterName(newProfileName)
                 .shouldHaveName(newProfileName)
                 .saveChanges()
                 .checkAlertMessageAndAccept(AlertMessage.PROFILE_NAME_UPDATED_SUCCESSFULLY.getMessage());
-
 
         //verify the name is also updated in API
         GetProfileResponse userProfileAfterUpdate = UserSteps.getProfile(userRequest);
@@ -66,13 +62,12 @@ public class ProfileTest extends BaseUiTest {
         assertNull(userProfileBeforeUpdate.getName());
 
         authAsUser(userRequest);
-        new UserDashboardPage().open();
 
-        ProfilePage profilePage = new HeaderComponent()
+        new UserDashboardPage().open()
+                .getHeader()
                 .shouldSeeUserName(DEFAULT_USER_NAME)
-                .openProfile();
-
-        profilePage.enterName(invalidName)
+                .openProfile()
+                .enterName(invalidName)
                 .saveChanges()
                 .checkAlertMessageAndAccept(AlertMessage.INVALID_PROFILE_NAME.getMessage());
 
@@ -91,15 +86,15 @@ public class ProfileTest extends BaseUiTest {
         assertNull(userProfileBeforeUpdate.getName());
 
         authAsUser(userRequest);
-        new UserDashboardPage().open();
-
-        ProfilePage profilePage = new HeaderComponent()
-                .shouldSeeUserName(DEFAULT_USER_NAME)
-                .openProfile();
 
         String newEmptyProfileName = "";
 
-        profilePage.enterName(newEmptyProfileName)
+        new UserDashboardPage()
+                .open()
+                .getHeader()
+                .shouldSeeUserName(DEFAULT_USER_NAME)
+                .openProfile()
+                .enterName(newEmptyProfileName)
                 .saveChanges()
                 .checkAlertMessageAndAccept(AlertMessage.INVALID_PROFILE_NAME_INPUT.getMessage());
 
@@ -127,13 +122,11 @@ public class ProfileTest extends BaseUiTest {
         assertEquals(profileName, userProfileBeforeSecondUpdate.getName());
 
         authAsUser(user);
-        new UserDashboardPage().open();
-
-        ProfilePage profilePage = new HeaderComponent()
+        new UserDashboardPage().open()
+                .getHeader()
                 .shouldSeeUserName(profileName)
-                .openProfile();
-
-        profilePage.shouldHaveName(profileName)
+                .openProfile()
+                .shouldHaveName(profileName)
                 .saveChanges()
                 .checkAlertMessageAndAccept(AlertMessage.SAME_PROFILE_NAME.getMessage());
 
@@ -152,13 +145,13 @@ public class ProfileTest extends BaseUiTest {
         assertNull(userProfileBeforeUpdate.getName());
 
         authAsUser(userRequest);
-        new UserDashboardPage().open();
 
-        ProfilePage profilePage = new HeaderComponent()
+        new UserDashboardPage()
+                .open()
+                .getHeader()
                 .shouldSeeUserName(DEFAULT_USER_NAME)
-                .openProfile();
-
-        profilePage.enterName(invalidName)
+                .openProfile()
+                .enterName(invalidName)
                 .saveChanges()
                 .checkAlertMessageAndAccept(AlertMessage.INVALID_PROFILE_NAME.getMessage());
 

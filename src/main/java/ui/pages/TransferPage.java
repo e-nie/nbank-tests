@@ -143,4 +143,23 @@ public class TransferPage extends BasePage<TransferPage> {
         modalAmountInput.setValue(String.valueOf(amount));
         return this;
     }
+
+    // Fills all transfer fields except the specified one for negative validation tests.
+    public TransferPage fillTransferFormExcept(String emptyField, String senderAccountNumber,
+                                               String recipientName, String recipientAccountNumber,
+                                               double amount) {
+        if (!emptyField.equals("senderAccount")) {
+            selectSenderAccount(senderAccountNumber);
+        }
+        if (!emptyField.equals("recipientName")) {
+            enterRecipientName(recipientName);
+        }
+        if (!emptyField.equals("recipientAccountNumber")) {
+            enterRecipientAccountNumber(recipientAccountNumber);
+        }
+        if (!emptyField.equals("amount")) {
+            enterAmount(amount);
+        }
+        return this;
+    }
 }

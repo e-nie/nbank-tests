@@ -20,15 +20,18 @@ public class CreateAccountTest extends BaseUiTest {
 
         authAsUser(user);
 
-        Selenide.open("/dashboard");
 
-        new UserDashboardPage().open().createNewAccount();
+        //save page instance in a variable
+        UserDashboardPage dashboardPage =  new UserDashboardPage().open().createNewAccount();
 
+        //get accounts via API
         List<CreateAccountResponse> createdAccounts = new UserSteps(user.getUsername(), user.getPassword())
                 .getAllAccounts();
 
         assertThat(createdAccounts).hasSize(1);
-        new UserDashboardPage().checkAlertMessageAndAccept(BankAlerts.NEW_ACCOUNT_CREATED.getMessage() + createdAccounts.getFirst().getAccountNumber());
+
+        //assert alert in the same object
+        dashboardPage.checkAlertMessageAndAccept(BankAlerts.NEW_ACCOUNT_CREATED.getMessage() + createdAccounts.getFirst().getAccountNumber());
 
         assertThat(createdAccounts.getFirst().getBalance()).isZero();
     }
