@@ -5,6 +5,8 @@ import api.models.CreateUserRequest;
 import api.steps.AdminSteps;
 import api.steps.UserSteps;
 import com.codeborne.selenide.Selenide;
+import common.annotations.UserSession;
+import common.storage.SessionStorage;
 import org.junit.jupiter.api.Test;
 import ui.pages.BankAlerts;
 import ui.pages.UserDashboard;
@@ -15,16 +17,12 @@ import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 public class CreateAccountTest extends BaseUiTest {
     @Test
+    @UserSession
     public void userCanCreateAccountTest() {
-        CreateUserRequest user = AdminSteps.createUser();
-
-        authAsUser(user);
-
-        Selenide.open("/dashboard");
 
         new UserDashboard().open().createNewAccount();
 
-        List<CreateAccountResponse> createdAccounts = new UserSteps(user.getUsername(), user.getPassword())
+        List<CreateAccountResponse> createdAccounts = SessionStorage.getSteps()
                 .getAllAccounts();
 
         assertThat(createdAccounts).hasSize(1);
@@ -32,4 +30,6 @@ public class CreateAccountTest extends BaseUiTest {
 
         assertThat(createdAccounts.getFirst().getBalance()).isZero();
     }
+
+
 }
