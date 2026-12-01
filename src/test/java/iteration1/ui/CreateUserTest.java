@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import ui.pages.AdminPanel;
 import ui.pages.BankAlerts;
 
+import static com.codeborne.selenide.Selenide.Wait;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
