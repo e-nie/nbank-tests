@@ -24,14 +24,11 @@ public class CreateUserTest extends BaseUiTest {
     public void adminCanCreateUserTest() {
         CreateUserRequest newUser = RandomModelGenerator.generate(CreateUserRequest.class);
 
-        AdminPanel adminPanel = new AdminPanel().open()
-                .createUser(newUser.getUsername(), newUser.getPassword())
-                .checkAlertMessageAndAccept(
-                        BankAlerts.USER_CREATED_SUCCESSFULLY.getMessage());
-
-        Wait().until(driver -> adminPanel.getAllUsers().stream()
-                .anyMatch(userBadge ->
-                        userBadge.getUsername().equals(newUser.getUsername())));
+        assertTrue(new AdminPanel().open().createUser(newUser.getUsername(), newUser.getPassword())//можно тоже перегрузить этот метод
+                .checkAlertMessageAndAccept(BankAlerts.USER_CREATED_SUCCESSFULLY.getMessage())
+                .getAllUsers()
+                .stream().anyMatch(userBadge -> userBadge.getUsername()
+                        .equals(newUser.getUsername())));
 
 
         //STEP 5: Verify that the user was also successfully created via the API
