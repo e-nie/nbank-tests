@@ -8,6 +8,8 @@ import api.models.GetProfileResponse;
 import api.specs.ResponseSpecs;
 import api.steps.AdminSteps;
 import api.steps.UserSteps;
+import common.annotations.UserSession;
+import common.storage.SessionStorage;
 import iteration1.ui.BaseUiTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static ui.pages.BasePage.authAsUser;
 
-
+@UserSession
 public class ProfileTest extends BaseUiTest {
 
     private static final String DEFAULT_USER_NAME = "Noname";
@@ -29,12 +31,9 @@ public class ProfileTest extends BaseUiTest {
     @DisplayName("TC-07: Successful profile name update")
     @Test
     public void userCanUpdateProfileNameViaUiTest() {
-        CreateUserRequest userRequest = AdminSteps.createUser();
-        GetProfileResponse userProfileBeforeUpdate = UserSteps.getProfile(userRequest);
+        GetProfileResponse userProfileBeforeUpdate = UserSteps.getProfile(SessionStorage.getUser());
 
         assertNull(userProfileBeforeUpdate.getName());
-
-        authAsUser(userRequest);
 
         String newProfileName = TestDataGenerator.generateProfileName();
 
@@ -48,7 +47,7 @@ public class ProfileTest extends BaseUiTest {
                 .checkAlertMessageAndAccept(AlertMessage.PROFILE_NAME_UPDATED_SUCCESSFULLY.getMessage());
 
         //verify the name is also updated in API
-        GetProfileResponse userProfileAfterUpdate = UserSteps.getProfile(userRequest);
+        GetProfileResponse userProfileAfterUpdate = UserSteps.getProfile(SessionStorage.getUser());
 
         assertEquals(newProfileName, userProfileAfterUpdate.getName());
     }
@@ -57,12 +56,9 @@ public class ProfileTest extends BaseUiTest {
     @ParameterizedTest
     @ValueSource(strings = {"Anna", "Anna Maria Schmidt"})
     public void userCannotUpdateProfileNameWithInvalidNumberOfWordsViaUiTest(String invalidName) {
-        CreateUserRequest userRequest = AdminSteps.createUser();
-        GetProfileResponse userProfileBeforeUpdate = UserSteps.getProfile(userRequest);
+        GetProfileResponse userProfileBeforeUpdate = UserSteps.getProfile(SessionStorage.getUser());
 
         assertNull(userProfileBeforeUpdate.getName());
-
-        authAsUser(userRequest);
 
         new UserDashboardPage().open()
                 .getHeader()
@@ -73,7 +69,7 @@ public class ProfileTest extends BaseUiTest {
                 .checkAlertMessageAndAccept(AlertMessage.INVALID_PROFILE_NAME.getMessage());
 
         //verify the name was NOT updated in API
-        GetProfileResponse userProfileAfterUpdate = UserSteps.getProfile(userRequest);
+        GetProfileResponse userProfileAfterUpdate = UserSteps.getProfile(SessionStorage.getUser());
 
         assertNull(userProfileAfterUpdate.getName());
     }
@@ -81,12 +77,11 @@ public class ProfileTest extends BaseUiTest {
     @DisplayName("TC-09: Profile name is empty")
     @Test
     public void userCannotUpdateProfileNameWithEmptyNameViaUiTest() {
-        CreateUserRequest userRequest = AdminSteps.createUser();
-        GetProfileResponse userProfileBeforeUpdate = UserSteps.getProfile(userRequest);
+
+        GetProfileResponse userProfileBeforeUpdate = UserSteps.getProfile(SessionStorage.getUser());
 
         assertNull(userProfileBeforeUpdate.getName());
 
-        authAsUser(userRequest);
 
         String newEmptyProfileName = "";
 
@@ -100,7 +95,7 @@ public class ProfileTest extends BaseUiTest {
                 .checkAlertMessageAndAccept(AlertMessage.INVALID_PROFILE_NAME_INPUT.getMessage());
 
         //verify the name was not updated in API
-        GetProfileResponse userProfileAfterUpdate = UserSteps.getProfile(userRequest);
+        GetProfileResponse userProfileAfterUpdate = UserSteps.getProfile(SessionStorage.getUser());
 
         assertNull(userProfileAfterUpdate.getName());
     }
@@ -108,7 +103,7 @@ public class ProfileTest extends BaseUiTest {
     @DisplayName("TC-10: New profile name is the same as the current name")
     @Test
     public void userCannotUpdateProfileWithSameNameViaUiTest() {
-        CreateUserRequest user = AdminSteps.createUser();
+        CreateUserRequest user = SessionStorage.getUser();
 
         String profileName = TestDataGenerator.generateProfileName();
         ChangeProfileRequest changeProfileRequest = ChangeProfileRequest.builder()
@@ -122,11 +117,11 @@ public class ProfileTest extends BaseUiTest {
         GetProfileResponse userProfileBeforeSecondUpdate = UserSteps.getProfile(user);
         assertEquals(profileName, userProfileBeforeSecondUpdate.getName());
 
-        authAsUser(user);
         new UserDashboardPage().open()
                 .getHeader()
                 .shouldSeeUserName(profileName)
                 .openProfile()
+                .enterName(profileName)
                 .shouldHaveName(profileName)
                 .saveChanges()
                 .checkAlertMessageAndAccept(AlertMessage.SAME_PROFILE_NAME.getMessage());
@@ -140,12 +135,11 @@ public class ProfileTest extends BaseUiTest {
     @ParameterizedTest
     @ValueSource(strings = {"Anna123 Schmidt", "Anna@ Schmidt", "$nn% Schm_dt"})
     public void userCannotUpdateProfileNameWithInvalidCharactersViaUiTest(String invalidName) {
-        CreateUserRequest userRequest = AdminSteps.createUser();
+        CreateUserRequest userRequest = SessionStorage.getUser();
         GetProfileResponse userProfileBeforeUpdate = UserSteps.getProfile(userRequest);
 
         assertNull(userProfileBeforeUpdate.getName());
 
-        authAsUser(userRequest);
 
         new UserDashboardPage()
                 .open()
