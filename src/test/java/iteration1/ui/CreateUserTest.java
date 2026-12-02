@@ -5,15 +5,11 @@ import api.models.CreateUserRequest;
 import api.models.CreateUserResponse;
 import api.models.comparison.ModelAssertions;
 import api.steps.AdminSteps;
-import com.codeborne.selenide.Condition;
 import common.annotations.AdminSession;
-import common.extensions.AdminSessionExtension;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import ui.pages.AdminPanel;
 import ui.pages.BankAlerts;
 
-import static com.codeborne.selenide.Selenide.Wait;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

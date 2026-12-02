@@ -18,6 +18,7 @@ import ui.pages.UserDashboardPage;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static ui.pages.BasePage.authAsUser;
 
 public class TransferTest extends BaseUiTest {
 

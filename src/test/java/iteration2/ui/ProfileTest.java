@@ -19,6 +19,7 @@ import ui.pages.UserDashboardPage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static ui.pages.BasePage.authAsUser;
 
 
 public class ProfileTest extends BaseUiTest {

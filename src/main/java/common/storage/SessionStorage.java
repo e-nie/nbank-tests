@@ -24,7 +24,7 @@ public class SessionStorage {
     /**
      * возвращаем объект CreateUserRequest по его порядковому номеру в списке созданных пользователей
      *
-     * @param number Порядковый номер, нчиная с 1(а не с 0)
+     * @param number Порядковый номер, начиная с 1(а не с 0)
      * @return Объект CreateUserRequest, соответствующий указанному порядковому номеру.
      **/
     public static CreateUserRequest getUser(int number) {

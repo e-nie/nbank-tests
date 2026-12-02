@@ -3,11 +3,12 @@ package iteration2.ui;
 import api.enums.AlertMessage;
 import api.generators.TestDataGenerator;
 import api.models.CreateAccountResponse;
-import api.models.CreateUserRequest;
 import api.skeleton.Endpoint;
-import api.steps.AdminSteps;
 import api.steps.UserSteps;
 import com.codeborne.selenide.WebDriverRunner;
+import common.annotations.MockResponse;
+import common.annotations.UserSession;
+import common.storage.SessionStorage;
 import iteration1.ui.BaseUiTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,12 +18,18 @@ import ui.pages.UserDashboardPage;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-
 import static com.codeborne.selenide.WebDriverRunner.getSelenideProxy;
 import static com.codeborne.selenide.proxy.RequestMatcher.HttpMethod.POST;
 import static com.codeborne.selenide.proxy.RequestMatchers.urlEndsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@UserSession(createAccount = true)
+    /* Теперь перед каждым запуском этого параметризованного теста extension будет:
+    очистить SessionStorage;
+    создать пользователя;
+    создать ему аккаунт;
+    авторизовать этого пользователя.
+    */
 public class DepositTest extends BaseUiTest {
     private static final int INTERNAL_SERVER_ERROR = 500;
     private static final String INTERNAL_SERVER_ERROR_RESPONSE = "{\"error\":\"Internal Server Error\"}";
@@ -32,21 +39,20 @@ public class DepositTest extends BaseUiTest {
     @ValueSource(doubles = {5000, 0.01})
     public void userCanMakeDepositViaUiWithValidAmountTest(double amount) {
         //1 . Prepare the test data via API:
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse account = UserSteps.createAccount(user);
-        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
+
+        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(SessionStorage.getUser());
         assertEquals(1, accountsBeforeDeposit.length);
         assertEquals(0.0, accountsBeforeDeposit[0].getBalance());
 
-        authAsUser(user);
 
         new UserDashboardPage()
                 .open()
                 .makeDeposit(amount)
-                .checkAlertMessageAndAccept(String.format(AlertMessage.SUCCESSFUL_DEPOSIT.getMessage(), amount, account.getAccountNumber()));
+                .checkAlertMessageAndAccept(String.format(AlertMessage.SUCCESSFUL_DEPOSIT.getMessage(), amount,
+                        accountsBeforeDeposit[0].getAccountNumber()));
 
 
-        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(user);
+        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(SessionStorage.getUser());
 
         assertEquals(1, accountsAfterDeposit.length);
 
@@ -58,14 +64,9 @@ public class DepositTest extends BaseUiTest {
     @ParameterizedTest
     @ValueSource(doubles = {5000.01})
     public void userCannotMakeDepositAboveMaximumAmountViaUiTest(double amount) {
-        //1 . Prepare the test data via API:
-        CreateUserRequest userRequest = AdminSteps.createUser();
-        UserSteps.createAccount(userRequest);
-        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(userRequest);
+        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(SessionStorage.getUser());
         assertEquals(1, accountsBeforeDeposit.length);
         assertEquals(0.0, accountsBeforeDeposit[0].getBalance());
-
-        authAsUser(userRequest);
 
         new UserDashboardPage()
                 .open()
@@ -73,7 +74,7 @@ public class DepositTest extends BaseUiTest {
                 .checkAlertMessageAndAccept(AlertMessage.DEPOSIT_AMOUNT_TOO_HIGH_UI.getMessage());
 
 
-        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(userRequest);
+        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(SessionStorage.getUser());
 
         assertEquals(1, accountsAfterDeposit.length);
 
@@ -85,21 +86,16 @@ public class DepositTest extends BaseUiTest {
     @ParameterizedTest
     @ValueSource(strings = {"0", "-1", ""})
     public void userCannotMakeDepositWithInvalidAmountViaUiTest(String amount) {
-        //1 . Prepare the test data via API:
-        CreateUserRequest userRequest = AdminSteps.createUser();
-        UserSteps.createAccount(userRequest);
-        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(userRequest);
+        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(SessionStorage.getUser());
         assertEquals(1, accountsBeforeDeposit.length);
         assertEquals(0.0, accountsBeforeDeposit[0].getBalance());
-
-        authAsUser(userRequest);
 
         new UserDashboardPage()
                 .open()
                 .makeDeposit(amount)
                 .checkAlertMessageAndAccept(AlertMessage.INVALID_DEPOSIT_AMOUNT.getMessage());
 
-        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(userRequest);
+        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(SessionStorage.getUser());
 
         assertEquals(1, accountsAfterDeposit.length);
 
@@ -109,15 +105,10 @@ public class DepositTest extends BaseUiTest {
     @DisplayName("TC-04: Deposit without selecting an account")
     @Test
     public void userCannotMakeDepositWithoutSelectingAccountViaUiTest() {
-        //1 . Prepare the test data via API:
-        CreateUserRequest userRequest = AdminSteps.createUser();
-        UserSteps.createAccount(userRequest);
 
-        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(userRequest);
+        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(SessionStorage.getUser());
         assertEquals(1, accountsBeforeDeposit.length);
         assertEquals(0.0, accountsBeforeDeposit[0].getBalance());
-
-        authAsUser(userRequest);
 
         double amount = TestDataGenerator.generateDepositAmount();
 
@@ -126,7 +117,7 @@ public class DepositTest extends BaseUiTest {
                 .makeDepositWithoutSelectingAccount(amount)
                 .checkAlertMessageAndAccept(AlertMessage.ACCOUNT_NOT_SELECTED.getMessage());
 
-        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(userRequest);
+        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(SessionStorage.getUser());
 
         assertEquals(1, accountsAfterDeposit.length);
 
@@ -134,16 +125,16 @@ public class DepositTest extends BaseUiTest {
                 accountsAfterDeposit[0].getBalance());
     }
 
+    @UserSession(value = 2, createAccount = true, auth = 1)
     @DisplayName("TC-05: User can see only the owned accounts")
     @Test
     public void userCanSeeOnlyOwnedAccountsViaUiTest() {
-        CreateUserRequest userRequestA = AdminSteps.createUser();
-        CreateAccountResponse accountA = UserSteps.createAccount(userRequestA);
+        CreateAccountResponse accountA =
+                SessionStorage.getSteps(1).getAllAccounts().getFirst();
 
-        CreateUserRequest userRequestB = AdminSteps.createUser();
-        CreateAccountResponse accountB = UserSteps.createAccount(userRequestB);
+        CreateAccountResponse accountB =
+                SessionStorage.getSteps(2).getAllAccounts().getFirst();
 
-        authAsUser(userRequestA);
 
         new UserDashboardPage()
                 .open()
@@ -152,18 +143,14 @@ public class DepositTest extends BaseUiTest {
                 .shouldNotSeeAccount(accountB.getAccountNumber());
     }
 
+    @MockResponse("deposit-error")
     @DisplayName("TC-06: Error handling when deposit fails")
     @Test
     public void userSeesErrorWhenDepositFailsViaUiTest() {
-        CreateUserRequest userRequest = AdminSteps.createUser();
-        UserSteps.createAccount(userRequest);
-
-        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(userRequest);
+        CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(SessionStorage.getUser());
         assertEquals(1, accountsBeforeDeposit.length);
         assertEquals(0.0, accountsBeforeDeposit[0].getBalance());
 
-        // Authenticate and fill deposit form
-        authAsUser(userRequest);
 
         double amount = TestDataGenerator.generateDepositAmount();
 
@@ -199,7 +186,7 @@ public class DepositTest extends BaseUiTest {
         dashboard.shouldShowDepositForm();
 
         // Verify that account balance remains unchanged after failed deposit
-        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(userRequest);
+        CreateAccountResponse[] accountsAfterDeposit = UserSteps.getAccounts(SessionStorage.getUser());
 
         assertEquals(1, accountsAfterDeposit.length);
         assertEquals(accountsBeforeDeposit[0].getBalance(), accountsAfterDeposit[0].getBalance());
