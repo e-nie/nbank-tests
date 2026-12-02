@@ -140,7 +140,6 @@ public class ProfileTest extends BaseUiTest {
 
         assertNull(userProfileBeforeUpdate.getName());
 
-
         new UserDashboardPage()
                 .open()
                 .getHeader()
@@ -155,7 +154,6 @@ public class ProfileTest extends BaseUiTest {
 
         assertNull(userProfileAfterUpdate.getName());
     }
-
 }
 
 

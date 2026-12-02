@@ -43,7 +43,9 @@ public class UserSessionExtension implements BeforeEachCallback {
 
             if (annotation.createAccount()) {
                 for (CreateUserRequest user : users) {
-                    UserSteps.createAccount(user);
+                    for (int i = 0; i < annotation.accounts(); i++) {
+                        UserSteps.createAccount(user);
+                    }
                 }
             }
 

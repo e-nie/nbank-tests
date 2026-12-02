@@ -6,6 +6,8 @@ import api.models.*;
 import api.specs.ResponseSpecs;
 import api.steps.AdminSteps;
 import api.steps.UserSteps;
+import common.annotations.UserSession;
+import common.storage.SessionStorage;
 import iteration1.ui.BaseUiTest;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
@@ -16,21 +18,26 @@ import ui.pages.TransferPage;
 import ui.pages.UserDashboardPage;
 
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static ui.pages.BasePage.authAsUser;
 
+@UserSession(createAccount = true, accounts = 2)
 public class TransferTest extends BaseUiTest {
 
     @DisplayName("TC-12: Successful transfer between accounts")
     @ParameterizedTest
     @ValueSource(doubles = {0.01, 10000})
     public void userCanTransferMoneyBetweenAccountsViaUiTest(double amount) {
-        //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse senderAccount = UserSteps.createAccount(user);
-        CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
 
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse senderAccount = accounts.get(0);
+        CreateAccountResponse recipientAccount = accounts.get(1);
+
+        //получаем счета через АПИ и проверяем
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
         assertEquals(2, accountsBeforeDeposit.length);
         assertEquals(0.0, accountsBeforeDeposit[0].getBalance());
@@ -76,12 +83,12 @@ public class TransferTest extends BaseUiTest {
 
         assertEquals(10000.0, senderBeforeTransfer.getBalance());
         assertEquals(0.0, recipientBeforeTransfer.getBalance());
-        authAsUser(user);
 
         //making a transfer
         new UserDashboardPage()
                 .open()
                 .openTransfer()
+                .shouldShowTransferPage()
                 .selectSenderAccount(senderAccount.getAccountNumber())
                 .fillTransferForm(profileName, recipientAccount.getAccountNumber(), amount)
                 .confirmTransfer()
@@ -115,9 +122,11 @@ public class TransferTest extends BaseUiTest {
     })
     public void userCannotTransferMoneyWithEmptyRequiredFieldsViaUiTest(String emptyField) {
         //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse senderAccount = UserSteps.createAccount(user);
-        CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse senderAccount = accounts.get(0);
+        CreateAccountResponse recipientAccount = accounts.get(1);
 
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
         assertEquals(2, accountsBeforeDeposit.length);
@@ -158,8 +167,6 @@ public class TransferTest extends BaseUiTest {
         CreateAccountResponse recipientBeforeTransfer = Arrays.stream(accountsBeforeTransfer)
                 .filter(account -> account.getAccountNumber().equals(recipientAccount.getAccountNumber()))
                 .findFirst().orElseThrow();
-
-        authAsUser(user);
 
         String expectedAlertMessage = emptyField.equals("recipientName")
                 ? AlertMessage.RECIPIENT_NAME_MISMATCH.getMessage()
@@ -197,9 +204,11 @@ public class TransferTest extends BaseUiTest {
     @Test
     public void userCannotTransferMoneyWithoutConfirmationViaUiTest() {
         //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse senderAccount = UserSteps.createAccount(user);
-        CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse senderAccount = accounts.get(0);
+        CreateAccountResponse recipientAccount = accounts.get(1);
 
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
         assertEquals(2, accountsBeforeDeposit.length);
@@ -241,9 +250,6 @@ public class TransferTest extends BaseUiTest {
                 .filter(account -> account.getAccountNumber().equals(recipientAccount.getAccountNumber()))
                 .findFirst().orElseThrow();
 
-
-        authAsUser(user);
-
         new UserDashboardPage()
                 .open()
                 .openTransfer()
@@ -272,13 +278,15 @@ public class TransferTest extends BaseUiTest {
     }
 
     @Disabled("TC-15: Expected behavior for transfer to the same account is not specified in requirements")
-//переводит на тот же счет, но должен ли?
+    @UserSession(createAccount = true, accounts = 1)//нужен один счет
+    //переводит на тот же счет, но должен ли?
     @DisplayName("TC-15: Transfer to the same account")
     @Test
     public void userCannotTransferMoneyToSameAccountViaUiTest() {
-        //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse userAccount = UserSteps.createAccount(user);
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse userAccount = accounts.get(0);
 
 
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
@@ -316,8 +324,6 @@ public class TransferTest extends BaseUiTest {
                 .filter(account -> account.getAccountNumber().equals(userAccount.getAccountNumber()))
                 .findFirst().orElseThrow();
 
-        authAsUser(user);
-
         new UserDashboardPage()
                 .open()
                 .openTransfer()
@@ -337,10 +343,11 @@ public class TransferTest extends BaseUiTest {
     @DisplayName("TC-16: Transfer with incorrect recipient name")
     @Test
     public void userCannotTransferMoneyWithIncorrectRecipientNameViaUiTest() {
-        //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse senderAccount = UserSteps.createAccount(user);
-        CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse senderAccount = accounts.get(0);
+        CreateAccountResponse recipientAccount = accounts.get(1);
 
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
         assertEquals(2, accountsBeforeDeposit.length);
@@ -382,9 +389,6 @@ public class TransferTest extends BaseUiTest {
                 .filter(account -> account.getAccountNumber().equals(recipientAccount.getAccountNumber()))
                 .findFirst().orElseThrow();
 
-
-        authAsUser(user);
-
         new UserDashboardPage()
                 .open()
                 .openTransfer()
@@ -416,10 +420,11 @@ public class TransferTest extends BaseUiTest {
     @ParameterizedTest
     @ValueSource(doubles = {10000.01})
     public void userCannotTransferMoneyAboveMaximumLimitViaUiTest(double transferAmount) {
-        //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse senderAccount = UserSteps.createAccount(user);
-        CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse senderAccount = accounts.get(0);
+        CreateAccountResponse recipientAccount = accounts.get(1);
 
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
         assertEquals(2, accountsBeforeDeposit.length);
@@ -436,7 +441,6 @@ public class TransferTest extends BaseUiTest {
         UserSteps.updateProfile(user, changeProfileRequest, ResponseSpecs.requestReturnsOK());
 
         // Make deposit via API
-
         double depositAmount = TestDataGenerator.generateDepositForTransfer();
 
         DepositRequest depositRequest = DepositRequest.builder()
@@ -461,8 +465,6 @@ public class TransferTest extends BaseUiTest {
         CreateAccountResponse recipientBeforeTransfer = Arrays.stream(accountsBeforeTransfer)
                 .filter(account -> account.getAccountNumber().equals(recipientAccount.getAccountNumber()))
                 .findFirst().orElseThrow();
-
-        authAsUser(user);
 
         new UserDashboardPage()
                 .open()
@@ -494,10 +496,11 @@ public class TransferTest extends BaseUiTest {
     @DisplayName("TC-18: Transfer with insufficient funds")
     @Test
     public void userCannotTransferMoneyWithInsufficientFundsViaUiTest() {
-        //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse senderAccount = UserSteps.createAccount(user);
-        CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse senderAccount = accounts.get(0);
+        CreateAccountResponse recipientAccount = accounts.get(1);
 
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
         assertEquals(2, accountsBeforeDeposit.length);
@@ -537,8 +540,6 @@ public class TransferTest extends BaseUiTest {
                 .filter(account -> account.getAccountNumber().equals(recipientAccount.getAccountNumber()))
                 .findFirst().orElseThrow();
 
-        authAsUser(user);
-
         new UserDashboardPage()
                 .open()
                 .openTransfer()
@@ -567,11 +568,13 @@ public class TransferTest extends BaseUiTest {
     }
 
     @DisplayName("TC-19: Transfer to non-existing recipient account")
+    @UserSession(createAccount = true, accounts = 1)
     @Test
     public void userCannotTransferMoneyToNonExistingRecipientAccountViaUiTest() {
-        //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse senderAccount = UserSteps.createAccount(user);
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse senderAccount = accounts.get(0);
 
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
         assertEquals(1, accountsBeforeDeposit.length);
@@ -607,8 +610,6 @@ public class TransferTest extends BaseUiTest {
 
         String nonExistingAccountNumber = TestDataGenerator.generateNonExistingAccountNumber();
 
-        authAsUser(user);
-
         new UserDashboardPage()
                 .open()
                 .openTransfer()
@@ -635,10 +636,11 @@ public class TransferTest extends BaseUiTest {
     @DisplayName("TC-20: Repeat of successful transfer")
     @Test
     public void userCanRepeatSuccessfulTransferViaUiTest() {
-        //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse senderAccount = UserSteps.createAccount(user);
-        CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse senderAccount = accounts.get(0);
+        CreateAccountResponse recipientAccount = accounts.get(1);
 
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
         assertEquals(2, accountsBeforeDeposit.length);
@@ -704,8 +706,6 @@ public class TransferTest extends BaseUiTest {
         assertEquals(senderAfterDeposit.getBalance() - firstTransferAmount, senderAfterFirstTransfer.getBalance());
         assertEquals(recipientAfterDeposit.getBalance() + firstTransferAmount, recipientAfterFirstTransfer.getBalance());
 
-        authAsUser(user);
-
         new UserDashboardPage()
                 .open()
                 .openTransfer()
@@ -741,10 +741,11 @@ public class TransferTest extends BaseUiTest {
     @ParameterizedTest
     @ValueSource(doubles = {0.0, -1.0, 10000.01})
     public void userCannotRepeatTransferWithInvalidAmountViaUiTest(double invalidAmount) {
-        //prepare test data
-        CreateUserRequest user = AdminSteps.createUser();
-        CreateAccountResponse senderAccount = UserSteps.createAccount(user);
-        CreateAccountResponse recipientAccount = UserSteps.createAccount(user);
+        CreateUserRequest user = SessionStorage.getUser();
+        List<CreateAccountResponse> accounts = SessionStorage.getSteps().getAllAccounts();
+
+        CreateAccountResponse senderAccount = accounts.get(0);
+        CreateAccountResponse recipientAccount = accounts.get(1);
 
         CreateAccountResponse[] accountsBeforeDeposit = UserSteps.getAccounts(user);
         assertEquals(2, accountsBeforeDeposit.length);
@@ -810,8 +811,6 @@ public class TransferTest extends BaseUiTest {
 
         assertEquals(senderAfterDeposit.getBalance() - firstTransferAmount, senderAfterFirstTransfer.getBalance());
         assertEquals(recipientAfterDeposit.getBalance() + firstTransferAmount, recipientAfterFirstTransfer.getBalance());
-
-        authAsUser(user);
 
         new UserDashboardPage()
                 .open()

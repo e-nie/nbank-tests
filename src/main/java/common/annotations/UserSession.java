@@ -9,8 +9,11 @@ import java.lang.annotation.Target;
 @Target({ElementType.TYPE, ElementType.METHOD})
 public @interface UserSession {
     int value() default 1;// создать одного
-    boolean createAccount() default false;
-    int auth() default 1;// по умолчанию атворизовать первого созданного пользователя
-    // @UserSession(value = 2, auth = 2)  - создать двух, войти под вторым
 
+    boolean createAccount() default false;//создавать или нет счет
+
+    int auth() default 1;// по умолчанию атворизовать первого созданного пользователя
+
+    // @UserSession(value = 2, auth = 2)  - создать двух, войти под вторым
+    int accounts() default 1;// количество счетов для каждого созданного пользователя
 }
