@@ -31,6 +31,14 @@ public class TestDataGenerator {
         return firstName + " " + lastName;
     }
 
+    public static String generateDifferentProfileName(String originalName) {
+        String newName;
+        do {
+            newName = generateProfileName();
+        } while (newName.equals(originalName));
+        return newName;
+    }
+
     public static String generateInvalidProfileName() {
         String[] invalidNames = {
                 "Anna",
