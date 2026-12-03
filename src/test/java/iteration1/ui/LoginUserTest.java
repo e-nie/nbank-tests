@@ -1,12 +1,7 @@
 package iteration1.ui;
 
 import com.codeborne.selenide.Condition;
-import com.codeborne.selenide.Configuration;
-import com.codeborne.selenide.Selectors;
-import com.codeborne.selenide.Selenide;
 import api.models.CreateUserRequest;
-import common.annotations.Browsers;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import api.steps.AdminSteps;
 import ui.pages.AdminPanel;
