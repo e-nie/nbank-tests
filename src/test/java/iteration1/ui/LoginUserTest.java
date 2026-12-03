@@ -12,6 +12,7 @@ import static com.codeborne.selenide.Selenide.$;
 
 public class LoginUserTest extends BaseUiTest {
     @Test
+    @Browsers({"chrome"})
     public void adminCanLoginWithCorrectDataTest() {
         CreateUserRequest admin = CreateUserRequest.getAdmin();
         new LoginPage().open().login(admin.getUsername(), admin.getPassword())
