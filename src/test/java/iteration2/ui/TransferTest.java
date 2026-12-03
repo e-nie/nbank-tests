@@ -4,7 +4,6 @@ import api.enums.AlertMessage;
 import api.generators.TestDataGenerator;
 import api.models.*;
 import api.specs.ResponseSpecs;
-import api.steps.AdminSteps;
 import api.steps.UserSteps;
 import common.annotations.UserSession;
 import common.storage.SessionStorage;
@@ -14,14 +13,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import ui.pages.TransferPage;
 import ui.pages.UserDashboardPage;
 
 import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static ui.pages.BasePage.authAsUser;
 
 @UserSession(createAccount = true, accounts = 2)
 public class TransferTest extends BaseUiTest {

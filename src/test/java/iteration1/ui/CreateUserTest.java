@@ -27,7 +27,6 @@ public class CreateUserTest extends BaseUiTest {
                         .equals(newUser.getUsername())));
 
 
-        //STEP 5: Verify that the user was also successfully created via the API
         CreateUserResponse createdUser = AdminSteps.getAllUsers().stream()
                 .filter(user -> user.getUsername().equals(newUser.getUsername()))
                 .findFirst().get();

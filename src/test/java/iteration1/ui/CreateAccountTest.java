@@ -1,10 +1,6 @@
 package iteration1.ui;
 
 import api.models.CreateAccountResponse;
-import api.models.CreateUserRequest;
-import api.steps.AdminSteps;
-import api.steps.UserSteps;
-import com.codeborne.selenide.Selenide;
 import common.annotations.UserSession;
 import common.storage.SessionStorage;
 import org.junit.jupiter.api.Test;
@@ -20,13 +16,17 @@ public class CreateAccountTest extends BaseUiTest {
     @UserSession
     public void userCanCreateAccountTest() {
 
-        new UserDashboardPage().open().createNewAccount();
+        UserDashboardPage dashboardPage = new UserDashboardPage()
+                .open()
+                .createNewAccount();
 
         List<CreateAccountResponse> createdAccounts = SessionStorage.getSteps()
                 .getAllAccounts();
 
         assertThat(createdAccounts).hasSize(1);
-        new UserDashboardPage().checkAlertMessageAndAccept(BankAlerts.NEW_ACCOUNT_CREATED.getMessage() + createdAccounts.getFirst().getAccountNumber());
+
+        dashboardPage.checkAlertMessageAndAccept(BankAlerts.NEW_ACCOUNT_CREATED.getMessage()
+                + createdAccounts.getFirst().getAccountNumber());
 
         assertThat(createdAccounts.getFirst().getBalance()).isZero();
     }

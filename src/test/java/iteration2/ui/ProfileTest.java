@@ -6,7 +6,6 @@ import api.models.ChangeProfileRequest;
 import api.models.CreateUserRequest;
 import api.models.GetProfileResponse;
 import api.specs.ResponseSpecs;
-import api.steps.AdminSteps;
 import api.steps.UserSteps;
 import common.annotations.UserSession;
 import common.storage.SessionStorage;
@@ -15,13 +14,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import ui.components.HeaderComponent;
-import ui.pages.ProfilePage;
 import ui.pages.UserDashboardPage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static ui.pages.BasePage.authAsUser;
 
 @UserSession
 public class ProfileTest extends BaseUiTest {
