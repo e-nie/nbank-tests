@@ -12,6 +12,5 @@ public class UserBadge extends BaseElement{
         super(element);
         username = element.getText().split("\n")[0];
         role = element.getText().split("\n")[1];
-
     }
 }

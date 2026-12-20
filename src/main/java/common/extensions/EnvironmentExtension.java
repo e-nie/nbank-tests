@@ -71,6 +71,7 @@ public class EnvironmentExtension implements BeforeAllCallback, ExecutionConditi
         Configuration.baseUrl = Config.getProperty("uiBaseUrl");
         Configuration.browser = Config.getProperty("browser");
         Configuration.browserSize = browserSize;
+        Configuration.proxyEnabled = true;
 
         Configuration.browserCapabilities.setCapability(
                 "selenoid:options",

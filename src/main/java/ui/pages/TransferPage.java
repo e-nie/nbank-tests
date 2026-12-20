@@ -5,11 +5,14 @@ import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.WebElementCondition;
 
+import java.util.List;
 import java.util.Locale;
 
 import static com.codeborne.selenide.Condition.*;
 import static com.codeborne.selenide.Selenide.*;
 import static com.codeborne.selenide.WebDriverConditions.urlContaining;
+
+import ui.elements.TransactionElement;
 
 public class TransferPage extends BasePage<TransferPage> {
 
@@ -26,9 +29,6 @@ public class TransferPage extends BasePage<TransferPage> {
     private final SelenideElement transactionNameInput = $("input[placeholder='Enter name to find transactions']");
     private final SelenideElement searchTransactionsButton = $$("button").findBy(exactText("🔍 Search Transactions"));
     private final SelenideElement transactionList = $("ul.list-group");
-    private final ElementsCollection transactionItems = transactionList.$$("li");
-    private final WebElementCondition repeatButtonText = exactText("🔁 Repeat");
-    private final String repeatButtonSelector = "button";
     private static final String TRANSFER_OUT_FORMAT = "TRANSFER_OUT - $%.2f";
     private final SelenideElement repeatTransferModalTitle = $("div.modal-title.h4");
 
@@ -105,17 +105,25 @@ public class TransferPage extends BasePage<TransferPage> {
         return this;
     }
 
+    private List<TransactionElement> getTransactionItems() {
+        return generatePageElements(
+                transactionList.$$("li"),
+                TransactionElement::new
+        );
+    }
+
     public TransferPage repeatTransaction(String transferText) {
-        SelenideElement transaction = transactionItems.findBy(text(transferText));
-        transaction.$$(repeatButtonSelector).findBy(repeatButtonText).click();
+        getTransactionItems().stream()
+                .filter(transaction -> transaction.getTransactionText().equals(transferText))
+                .findFirst()
+                .orElseThrow()
+                .repeat();
         return this;
     }
 
     public TransferPage repeatTransaction(double amount) {
         String transferText = String.format(Locale.US, TRANSFER_OUT_FORMAT, amount);
-        SelenideElement transaction = transactionItems.findBy(text(transferText));
-        transaction.$$(repeatButtonSelector).findBy(repeatButtonText).click();
-        return this;
+        return repeatTransaction(transferText);
     }
 
 

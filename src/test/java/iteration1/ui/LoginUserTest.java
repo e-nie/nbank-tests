@@ -8,7 +8,6 @@ import ui.pages.AdminPanel;
 import ui.pages.LoginPage;
 import ui.pages.UserDashboardPage;
 
-import static com.codeborne.selenide.Selenide.$;
 
 public class LoginUserTest extends BaseUiTest {
     @Test
