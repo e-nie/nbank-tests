@@ -1,9 +1,21 @@
 package iteration1.ui;
 
+import api.configs.Config;
+import api.models.CreateUserRequest;
+import api.specs.RequestSpecs;
+import com.codeborne.selenide.Configuration;
+import com.codeborne.selenide.Selenide;
 import common.annotations.Environments;
 import common.extensions.*;
 import iteration1.api.BaseTest;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.util.Map;
+
+import static com.codeborne.selenide.Selenide.closeWebDriver;
+import static com.codeborne.selenide.Selenide.executeJavaScript;
 
 @Environments({"desktop", "mobile"})
 @ExtendWith(AdminSessionExtension.class)

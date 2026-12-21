@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class CreateUserRequest extends BaseModel {
-    @GeneratingRule(regex = "^[a-zA-Z0-9._-]{3,15}$")
+    @GeneratingRule(regex = "^[a-zA-Z0-9]{15}$")
     private String username;
 
     @GeneratingRule(regex = "[a-z][A-Z][0-9][!@#$%&][a-zA-Z0-9!@#$%&]{4,12}")

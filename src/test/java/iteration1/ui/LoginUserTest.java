@@ -2,6 +2,7 @@ package iteration1.ui;
 
 import com.codeborne.selenide.Condition;
 import api.models.CreateUserRequest;
+import common.annotations.Browsers;
 import org.junit.jupiter.api.Test;
 import api.steps.AdminSteps;
 import ui.pages.AdminPanel;
