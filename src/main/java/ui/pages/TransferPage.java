@@ -57,6 +57,10 @@ public class TransferPage extends BasePage<TransferPage> {
         recipientNameInput.setValue(recipientName);
         recipientAccountNumberInput.setValue(recipientAccountNumber);
         amountInput.setValue(String.valueOf(amount));
+
+        recipientNameInput.shouldHave(value(recipientName));
+        recipientAccountNumberInput.shouldHave(value(recipientAccountNumber));
+
         return this;
     }
 

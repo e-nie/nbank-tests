@@ -6,6 +6,7 @@ import common.storage.SessionStorage;
 import org.junit.jupiter.api.Test;
 import ui.pages.BankAlerts;
 import ui.pages.UserDashboardPage;
+import static com.codeborne.selenide.Selenide.switchTo;
 
 import java.util.List;
 
@@ -20,8 +21,11 @@ public class CreateAccountTest extends BaseUiTest {
                 .open()
                 .createNewAccount();
 
+        switchTo().alert();  // Wait for the creation response; leave the alert open.
+
         List<CreateAccountResponse> createdAccounts = SessionStorage.getSteps()
                 .getAllAccounts();
+
 
         assertThat(createdAccounts).hasSize(1);
 
