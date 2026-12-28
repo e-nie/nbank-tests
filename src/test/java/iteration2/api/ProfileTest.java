@@ -1,5 +1,6 @@
 package iteration2.api;
 
+import iteration1.api.BaseTest;
 import api.enums.AlertMessage;
 import api.generators.RandomModelGenerator;
 import api.generators.TestDataGenerator;
@@ -14,7 +15,7 @@ import api.specs.ResponseSpecs;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class ProfileTest {
+public class ProfileTest extends BaseTest {
 
     @Test
     public void userCanUpdateProfileNameTest() {

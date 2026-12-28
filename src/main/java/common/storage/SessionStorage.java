@@ -8,7 +8,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 public class SessionStorage {
-    private static final SessionStorage INSTANCE = new SessionStorage();
+    /*
+    ThreadLocal - способ сделать SessionStorage потокобезопасным
+
+    Каждый поток, обращаясь к INSTANCE.get(), получает свою КОПИЮ
+
+    На самом дела под потоком хранится вот это Map<Thread, SessionStorage>,
+     обращаясь к нему по ключу Thread мы получаем его Session Storage
+
+     Тест1 : создал юзеров, положил в SessionStorage (СВОЯ КОПИЯ), работает с ними
+     Тест2 : создал юзеров, положил в SessionStorage (СВОЯ КОПИЯ), работает с ними
+     Тест3 : создал юзеров, положил в SessionStorage (СВОЯ КОПИЯ), работает с ними
+     */
+
+    private static final ThreadLocal<SessionStorage> INSTANCE = ThreadLocal.withInitial(SessionStorage::new);
 
     private final LinkedHashMap<CreateUserRequest, UserSteps> userStepsMap = new LinkedHashMap<>();
 
@@ -17,7 +30,7 @@ public class SessionStorage {
 
     public static void addUsers(List<CreateUserRequest> users) {
         for (CreateUserRequest user : users) {
-            INSTANCE.userStepsMap.put(user, new UserSteps(user.getUsername(), user.getPassword()));
+            INSTANCE.get().userStepsMap.put(user, new UserSteps(user.getUsername(), user.getPassword()));
         }
     }
 
@@ -28,7 +41,7 @@ public class SessionStorage {
      * @return Объект CreateUserRequest, соответствующий указанному порядковому номеру.
      **/
     public static CreateUserRequest getUser(int number) {
-        return new ArrayList<>(INSTANCE.userStepsMap.keySet()).get(number - 1);
+        return new ArrayList<>(INSTANCE.get().userStepsMap.keySet()).get(number - 1);
     }
 
     public static CreateUserRequest getUser() {
@@ -36,7 +49,7 @@ public class SessionStorage {
     }
 
     public static UserSteps getSteps(int number) {
-        return new ArrayList<>(INSTANCE.userStepsMap.values()).get(number - 1);
+        return new ArrayList<>(INSTANCE.get().userStepsMap.values()).get(number - 1);
     }
 
     public static UserSteps getSteps() {
@@ -44,7 +57,7 @@ public class SessionStorage {
     }
 
     public static void clear() {
-        INSTANCE.userStepsMap.clear();
+        INSTANCE.get().userStepsMap.clear();
     }
 
 }
