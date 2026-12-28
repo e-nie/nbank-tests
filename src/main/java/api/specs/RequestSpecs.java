@@ -13,12 +13,12 @@ import java.util.List;
 
 import api.configs.Config;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 public class RequestSpecs {
     private static Map<String, String> authHeaders =
-            new HashMap<>(Map.of("admin", "Basic YWRtaW46YWRtaW4="));
+            new ConcurrentHashMap<>(Map.of("admin", "Basic YWRtaW46YWRtaW4="));
 
     private RequestSpecs() {
     }
@@ -50,28 +50,18 @@ public class RequestSpecs {
                 .build();
     }
 
-    public static String getUserAuthHeader(String username, String password){
-        String userAuthHeader;
-
-        if (!authHeaders.containsKey(username)) {
-            // Получаем токен через POST-запрос
-            userAuthHeader = new CrudRequester(
-                    RequestSpecs.unauthSpec(),
-                    Endpoint.LOGIN,
-                    ResponseSpecs.requestReturnsOK())
-                    .post(LoginUserRequest.builder()
-                            .username(username)
-                            .password(password)
-                            .build())
-                    .extract()
-                    .header("Authorization");
-
-            // Сохраняем заголовок авторизации
-            authHeaders.put(username, userAuthHeader);
-        } else {
-            // Используем уже сохранённый заголовок
-            userAuthHeader = authHeaders.get(username);
-        }
-        return  userAuthHeader;
+    public static String getUserAuthHeader(String username, String password) {
+        return authHeaders.computeIfAbsent(username, key ->
+                new CrudRequester(
+                        RequestSpecs.unauthSpec(),
+                        Endpoint.LOGIN,
+                        ResponseSpecs.requestReturnsOK())
+                        .post(LoginUserRequest.builder()
+                                .username(key)
+                                .password(password)
+                                .build())
+                        .extract()
+                        .header("Authorization")
+        );
     }
 }
