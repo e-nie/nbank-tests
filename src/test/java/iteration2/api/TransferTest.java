@@ -1,5 +1,6 @@
 package iteration2.api;
 
+import iteration1.api.BaseTest;
 import api.enums.AlertMessage;
 import api.generators.TestDataGenerator;
 import api.models.*;
@@ -15,7 +16,7 @@ import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class TransferTest {
+public class TransferTest extends BaseTest {
 
     @ParameterizedTest
     @ValueSource(doubles = {0.01, 9999.99, 10000.00})
