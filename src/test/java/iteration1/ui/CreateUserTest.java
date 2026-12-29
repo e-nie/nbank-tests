@@ -20,11 +20,11 @@ public class CreateUserTest extends BaseUiTest {
     public void adminCanCreateUserTest() {
         CreateUserRequest newUser = RandomModelGenerator.generate(CreateUserRequest.class);
 
-        assertTrue(new AdminPanel().open().createUser(newUser.getUsername(), newUser.getPassword())//можно тоже перегрузить этот метод
-                .checkAlertMessageAndAccept(BankAlerts.USER_CREATED_SUCCESSFULLY.getMessage())
-                .getAllUsers()
-                .stream().anyMatch(userBadge -> userBadge.getUsername()
-                        .equals(newUser.getUsername())));
+		new AdminPanel()
+				.open()
+				.createUser(newUser.getUsername(), newUser.getPassword())
+				.checkAlertMessageAndAccept(BankAlerts.USER_CREATED_SUCCESSFULLY.getMessage())
+				.shouldContainUser(newUser.getUsername());
 
 
         CreateUserResponse createdUser = AdminSteps.getAllUsers().stream()
